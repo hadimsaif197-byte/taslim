@@ -31,18 +31,18 @@ button:disabled{background:#6f918b;cursor:default}
 <h1>تسليم البحوث والتطبيقات</h1>
 <p class="sub">التقنية الرقمية، المعلم هادي الدوسري</p>
 <form id="form" novalidate>
-<div class="f"><label for="name">اسم الطالب</label><input type="text" id="name" maxlength="60" autocomplete="name"><p class="hint">الاسم الثلاثي أو أكثر</p><p class="err" id="eName" role="alert"></p></div>
+<div class="f"><label for="name">اسم الطالب</label><input type="text" id="name" maxlength="60" autocomplete="name"><p class="hint">الاسم الثلاثي أو أكثر. الإرسال مرة واحدة فقط</p><p class="err" id="eName" role="alert"></p></div>
 <div class="f"><label for="section">رقم الشعبة</label><input type="text" id="section" inputmode="numeric" maxlength="2" autocomplete="off"><p class="hint">أرقام فقط: 4 أو 8 أو 9 أو 10</p><p class="err" id="eSection" role="alert"></p></div>
-<div class="f"><input type="file" id="file" multiple><label class="pick" for="file">اضغط لاختيار الملف</label><p class="hint">أي نوع ملف، وحجم الملف الواحد حتى 100 ميجا</p><ul id="list"></ul><p class="err" id="eFile" role="alert"></p></div>
+<div class="f"><input type="file" id="file" multiple><label class="pick" for="file">اضغط لاختيار الملف</label><p class="hint">اختر كل ملفاتك مع بعض، وحجم الملف الواحد حتى 100 ميجا</p><ul id="list"></ul><p class="err" id="eFile" role="alert"></p></div>
 <button id="send" type="submit">تحميل العمل</button>
 <div id="prog" hidden><div id="bar"><div id="fill"></div></div><p class="hint" id="state" role="status"></p></div>
 <p class="err" id="eSend" role="alert"></p>
 </form>
-<div id="ok" hidden tabindex="-1"><h2>وصل عملك</h2><p id="okText"></p><button type="button" id="again">تسليم عمل آخر</button></div>
+<div id="ok" hidden tabindex="-1"><h2>وصل عملك</h2><p id="okText"></p></div>
 <a class="snap" href="https://snapchat.com/t/fkg3Zktd" target="_blank" rel="noopener">تابعني على سناب شات</a>
 </main><script>
 (function(){
-var CH=4*1024*1024,MAX=100*1024*1024,OKS=["4","8","9","10"],done=[];
+var CH=4*1024*1024,MAX=100*1024*1024,OKS=["4","8","9","10"],done=[],AGAIN="لا يسمح لك بالإرسال مرة أخرى",batch=Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(16)),function(b){return (b+256).toString(16).slice(1)}).join("");
 function $(i){return document.getElementById(i)}
 function digits(s){return s.replace(/[\u0660-\u0669]/g,function(c){return c.charCodeAt(0)-1632}).replace(/[\u06F0-\u06F9]/g,function(c){return c.charCodeAt(0)-1776}).replace(/[^0-9]/g,"")}
 $("section").addEventListener("input",function(){var v=digits(this.value);if(v!==this.value)this.value=v;$("eSection").textContent=""});
@@ -59,14 +59,14 @@ async function call(fn,args){
 function b64(blob){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(",")[1])};r.onerror=function(){rej(new Error("تعذرت قراءة الملف"))};r.readAsDataURL(blob)})}
 function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
 async function upload(f,name,sec,tell){
- var id=await call("startUpload",[{name:name,section:sec,fileName:f.name,size:f.size,type:f.type}]);
+ var id=await call("startUpload",[{name:name,section:sec,fileName:f.name,size:f.size,type:f.type,batch:batch}]);
  var at=0,fails=0;
  while(true){
   tell(at/f.size);
   try{
    var r=fails?await call("uploadStatus",[id]):await call("uploadChunk",[id,at,await b64(f.slice(at,Math.min(at+CH,f.size)))]);
    if(r.done)return; at=r.next; fails=0;
-  }catch(e){if(++fails>4)throw e;await wait(1500*fails)}
+  }catch(e){if(e.message===AGAIN||++fails>4)throw e;await wait(1500*fails)}
  }
 }
 $("form").addEventListener("submit",async function(ev){
@@ -87,9 +87,8 @@ $("form").addEventListener("submit",async function(ev){
    done.push(i);
   }
   $("form").hidden=true;$("okText").textContent="شكراً "+name+"، تم استلام "+(fs.length===1?"ملفك":"ملفاتك ("+fs.length+")")+" في الشعبة "+sec+".";$("ok").hidden=false;$("ok").focus();
- }catch(e){$("eSend").textContent="ما اكتمل التحميل. تأكد من الإنترنت واضغط الزر مرة ثانية. "+(e&&e.message?"("+e.message+")":"")}
+ }catch(e){$("eSend").textContent=e&&e.message===AGAIN?AGAIN:"ما اكتمل التحميل. تأكد من الإنترنت واضغط الزر مرة ثانية. "+(e&&e.message?"("+e.message+")":"")}
  els.forEach(function(i){$(i).disabled=false});$("send").textContent="تحميل العمل";$("prog").hidden=true;
 });
-$("again").addEventListener("click",function(){$("file").value="";$("list").textContent="";done=[];$("fill").style.width="0";$("ok").hidden=true;$("form").hidden=false;$("file").focus()});
 })();
 </script></body></html>
