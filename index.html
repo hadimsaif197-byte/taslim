@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تسليم البحوث والتطبيقات</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef4f3;color:#12312d;font-family:"Readex Pro",Tahoma,Arial,sans-serif;line-height:1.8}
+main{max-width:520px;margin:0 auto;padding:32px 18px 60px}
+h1{font-size:30px;line-height:1.4;margin:0 0 6px}
+.sub{margin:0 0 26px;color:#45625d}
+form,#ok{background:#fff;border-radius:18px;padding:24px 20px}
+label{display:block;font-weight:600;margin:0 0 8px}
+.f{margin-bottom:22px}
+input[type=text]{width:100%;font:inherit;font-size:18px;padding:12px 14px;border:2px solid #b9cdc9;border-radius:12px;background:#fff;color:inherit}
+input:focus-visible,button:focus-visible,#file:focus-visible+.pick{outline:3px solid #f2a33a;outline-offset:2px}
+#section{width:130px;text-align:center;font-size:24px;font-weight:700}
+.hint{font-size:14px;color:#45625d;margin:6px 0 0}
+.err{color:#b3261e;font-size:15px;margin:6px 0 0;min-height:0}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+.pick{display:block;text-align:center;border:2px dashed #0d7467;border-radius:14px;padding:22px 12px;color:#0d7467;cursor:pointer;margin:0}
+#list{list-style:none;margin:10px 0 0;padding:0;font-size:15px;overflow-wrap:anywhere}
+#list li{padding:6px 0;border-bottom:1px solid #e2ecea}
+button{width:100%;font:inherit;font-size:20px;font-weight:700;padding:14px;border:0;border-radius:14px;background:#0d7467;color:#fff;cursor:pointer}
+button:disabled{background:#6f918b;cursor:default}
+#bar{height:12px;background:#dbe8e5;border-radius:9px;overflow:hidden;margin-top:18px}
+#fill{height:100%;width:0;background:#f2a33a;transition:width .3s}
+#ok{text-align:center}#ok h2{font-size:26px;margin:0 0 8px;color:#0d7467}#ok p{margin:0 0 20px}
+.snap{display:block;margin-top:22px;text-align:center;text-decoration:none;background:#fffc00;color:#111;font-size:20px;font-weight:700;padding:13px;border-radius:14px}
+.snap:focus-visible{outline:3px solid #12312d;outline-offset:3px}
+[hidden]{display:none!important}
+</style></head><body><main>
+<h1>تسليم البحوث والتطبيقات</h1>
+<p class="sub">التقنية الرقمية، المعلم هادي الدوسري</p>
+<form id="form" novalidate>
+<div class="f"><label for="name">اسم الطالب</label><input type="text" id="name" maxlength="60" autocomplete="name"><p class="hint">الاسم الثلاثي أو أكثر</p><p class="err" id="eName" role="alert"></p></div>
+<div class="f"><label for="section">رقم الشعبة</label><input type="text" id="section" inputmode="numeric" maxlength="2" autocomplete="off"><p class="hint">أرقام فقط: 4 أو 8 أو 9 أو 10</p><p class="err" id="eSection" role="alert"></p></div>
+<div class="f"><input type="file" id="file" multiple><label class="pick" for="file">اضغط لاختيار الملف</label><p class="hint">أي نوع ملف، وحجم الملف الواحد حتى 100 ميجا</p><ul id="list"></ul><p class="err" id="eFile" role="alert"></p></div>
+<button id="send" type="submit">تحميل العمل</button>
+<div id="prog" hidden><div id="bar"><div id="fill"></div></div><p class="hint" id="state" role="status"></p></div>
+<p class="err" id="eSend" role="alert"></p>
+</form>
+<div id="ok" hidden tabindex="-1"><h2>وصل عملك</h2><p id="okText"></p><button type="button" id="again">تسليم عمل آخر</button></div>
+<a class="snap" href="https://snapchat.com/t/fkg3Zktd" target="_blank" rel="noopener">تابعني على سناب شات</a>
+</main><script>
+(function(){
+var CH=4*1024*1024,MAX=100*1024*1024,OKS=["4","8","9","10"],done=[];
+function $(i){return document.getElementById(i)}
+function digits(s){return s.replace(/[\u0660-\u0669]/g,function(c){return c.charCodeAt(0)-1632}).replace(/[\u06F0-\u06F9]/g,function(c){return c.charCodeAt(0)-1776}).replace(/[^0-9]/g,"")}
+$("section").addEventListener("input",function(){var v=digits(this.value);if(v!==this.value)this.value=v;$("eSection").textContent=""});
+$("name").addEventListener("input",function(){$("eName").textContent=""});
+$("file").addEventListener("change",function(){done=[];$("eFile").textContent="";$("list").textContent="";Array.prototype.forEach.call(this.files,function(f){var li=document.createElement("li");li.textContent=f.name+" ("+(f.size<1048576?Math.max(1,Math.round(f.size/1024))+" ك.ب":(f.size/1048576).toFixed(1)+" م.ب")+")";$("list").appendChild(li)})});
+var API="https://script.google.com/macros/s/AKfycbzDyeZmV2W8Ovh5HvpuNQbALf6PCx4fEhjITUmiLHyYnSSF-OJT6uaP_pQvBWwgwU90oQ/exec";
+async function call(fn,args){
+ var r=await fetch(API,{method:"POST",body:JSON.stringify({fn:fn,args:args})});
+ if(!r.ok)throw new Error("تعذر الاتصال");
+ var j=await r.json();
+ if(j.error)throw new Error(j.error);
+ return j.ok;
+}
+function b64(blob){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(",")[1])};r.onerror=function(){rej(new Error("تعذرت قراءة الملف"))};r.readAsDataURL(blob)})}
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+async function upload(f,name,sec,tell){
+ var id=await call("startUpload",[{name:name,section:sec,fileName:f.name,size:f.size,type:f.type}]);
+ var at=0,fails=0;
+ while(true){
+  tell(at/f.size);
+  try{
+   var r=fails?await call("uploadStatus",[id]):await call("uploadChunk",[id,at,await b64(f.slice(at,Math.min(at+CH,f.size)))]);
+   if(r.done)return; at=r.next; fails=0;
+  }catch(e){if(++fails>4)throw e;await wait(1500*fails)}
+ }
+}
+$("form").addEventListener("submit",async function(ev){
+ ev.preventDefault();
+ var name=$("name").value.trim(),sec=String(Number(digits($("section").value))),fs=Array.prototype.slice.call($("file").files),bad=null;
+ $("eName").textContent=$("eSection").textContent=$("eFile").textContent=$("eSend").textContent="";
+ if(!fs.length){$("eFile").textContent="اختر ملف العمل أولاً";bad="file"}
+ fs.forEach(function(f){if(f.size>MAX){$("eFile").textContent="الملف أكبر من 100 ميجا: "+f.name;bad="file"}else if(!f.size){$("eFile").textContent="الملف فارغ: "+f.name;bad="file"}});
+ if(OKS.indexOf(sec)<0){$("eSection").textContent="اكتب رقم شعبتك: 4 أو 8 أو 9 أو 10";bad="section"}
+ if(name.split(/\s+/).filter(function(w){return /^\p{L}[\p{L}\p{M}]+$/u.test(w)}).length<3){$("eName").textContent="اكتب اسمك الثلاثي أو أكثر";bad="name"}
+ if(bad){$(bad).focus();return}
+ var els=["send","name","section","file"];els.forEach(function(i){$(i).disabled=true});
+ $("send").textContent="جاري التحميل";$("prog").hidden=false;
+ try{
+  for(var i=0;i<fs.length;i++){
+   if(done.indexOf(i)>=0)continue;
+   await upload(fs[i],name,sec,function(p){var t=Math.floor((i+p)/fs.length*100);$("fill").style.width=t+"%";$("state").textContent="تم تحميل "+t+"%، لا تغلق الصفحة"});
+   done.push(i);
+  }
+  $("form").hidden=true;$("okText").textContent="شكراً "+name+"، تم استلام "+(fs.length===1?"ملفك":"ملفاتك ("+fs.length+")")+" في الشعبة "+sec+".";$("ok").hidden=false;$("ok").focus();
+ }catch(e){$("eSend").textContent="ما اكتمل التحميل. تأكد من الإنترنت واضغط الزر مرة ثانية. "+(e&&e.message?"("+e.message+")":"")}
+ els.forEach(function(i){$(i).disabled=false});$("send").textContent="تحميل العمل";$("prog").hidden=true;
+});
+$("again").addEventListener("click",function(){$("file").value="";$("list").textContent="";done=[];$("fill").style.width="0";$("ok").hidden=true;$("form").hidden=false;$("file").focus()});
+})();
+</script></body></html>
